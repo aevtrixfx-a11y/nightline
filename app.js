@@ -1,5 +1,6 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
 import {
   getAuth,
   signInAnonymously,
@@ -44,18 +45,11 @@ const firebaseConfig = {
   measurementId: "G-T0L6YS4CDZ"
 };
 
+// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const rtdb = getDatabase(app);
-
-// SHARED PASSCODE
-const verifySharedCode = async ({ code }) => {
-  if (String(code).trim() === "1208") {
-    return { data: { ok: true } };
-  }
-  throw new Error("Incorrect passcode");
-};
 
 // APP VARIABLES
 const $ = id => document.getElementById(id);
@@ -94,6 +88,7 @@ function safeText(value) {
 
 function timeLabel(timestamp) {
   if (!timestamp?.toDate) return "now";
+
   return timestamp.toDate().toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit"
@@ -114,16 +109,17 @@ function showGate() {
 async function enterWithCode(code) {
   $("gate-error").textContent = "";
 
+  const entered = String(code).trim();
+
+  // PASSCODE CHECK
+  if (entered !== "1208") {
+    $("gate-error").textContent = "Incorrect passcode";
+    return;
+  }
+
   try {
     if (!auth.currentUser) {
       await signInAnonymously(auth);
-    }
-
-    // IMPORTANT: pass the correct property name: code
-    const result = await verifySharedCode({ code });
-
-    if (!result.data?.ok) {
-      throw new Error("That passcode is not correct.");
     }
 
     currentUser = auth.currentUser;
@@ -137,8 +133,10 @@ async function enterWithCode(code) {
     openChat("group");
 
   } catch (error) {
+    console.error("NIGHTLINE ERROR:", error);
+
     $("gate-error").textContent =
-      error.message || "Could not enter. Check your Firebase setup.";
+      error.message || "Could not enter. Check Firebase setup.";
   }
 }
 
@@ -238,31 +236,36 @@ function renderPeople() {
 
 // PRIVATE CHAT
 async function openPrivateChat(otherUid) {
-  const existing = await getDocs(
-    query(
-      collection(db, "chats"),
-      where("participants", "array-contains", currentUser.uid)
-    )
-  );
+  try {
+    const existing = await getDocs(
+      query(
+        collection(db, "chats"),
+        where("participants", "array-contains", currentUser.uid)
+      )
+    );
 
-  const found = existing.docs.find(d =>
-    (d.data().participants || []).includes(otherUid)
-  );
+    const found = existing.docs.find(d =>
+      (d.data().participants || []).includes(otherUid)
+    );
 
-  if (found) {
+    if (found) {
+      window.activeOtherUid = otherUid;
+      openChat(found.id);
+      return;
+    }
+
+    const chatRef = await addDoc(collection(db, "chats"), {
+      participants: [currentUser.uid, otherUid].sort(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
     window.activeOtherUid = otherUid;
-    openChat(found.id);
-    return;
+    openChat(chatRef.id);
+
+  } catch (error) {
+    toast("Could not open chat: " + error.message);
   }
-
-  const chatRef = await addDoc(collection(db, "chats"), {
-    participants: [currentUser.uid, otherUid].sort(),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp()
-  });
-
-  window.activeOtherUid = otherUid;
-  openChat(chatRef.id);
 }
 
 // OPEN CHAT
@@ -388,7 +391,7 @@ async function sendMessage(event) {
 // GATE FORM
 $("gate-form").addEventListener("submit", e => {
   e.preventDefault();
-  enterWithCode($("passcode").value.trim());
+  enterWithCode($("passcode").value);
 });
 
 // GROUP CHAT BUTTON
@@ -434,10 +437,8 @@ $("emoji-bar").addEventListener("click", e => {
 
   input.focus();
 
-  input.setSelectionRange(
-    start + e.target.textContent.length,
-    start + e.target.textContent.length
-  );
+  const position = start + e.target.textContent.length;
+  input.setSelectionRange(position, position);
 });
 
 // RENAME BUTTON
