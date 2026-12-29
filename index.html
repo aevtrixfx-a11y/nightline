@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Nightline — Private Chat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="gate" class="gate">
+    <section class="gate-card">
+      <div class="brand-mark">N</div>
+      <p class="eyebrow">A PRIVATE SPACE</p>
+      <h1>Nightline</h1>
+      <p class="muted">A little space for your people.</p>
+      <form id="gate-form">
+        <label for="passcode">Shared passcode</label>
+        <input id="passcode" type="password" inputmode="numeric" maxlength="32"
+               placeholder="Enter passcode" autocomplete="off" required>
+        <button class="primary wide" type="submit">Enter chat <span>→</span></button>
+        <p id="gate-error" class="error" aria-live="polite"></p>
+      </form>
+      <p class="tiny">Only share the passcode with people you trust.</p>
+    </section>
+  </main>
+
+  <main id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-head">
+        <div class="brand-mark small">N</div>
+        <div><strong>Nightline</strong><p class="tiny">YOUR PRIVATE SPACE</p></div>
+      </div>
+      <div class="profile">
+        <div class="avatar" id="my-avatar">?</div>
+        <div class="profile-copy"><strong id="my-name">You</strong><span class="online-label">● Online</span></div>
+        <button id="rename-btn" class="icon-btn" title="Change username" aria-label="Change username">✎</button>
+      </div>
+      <button id="group-btn" class="room-button active">
+        <span class="room-icon">#</span><span><strong>Group chat</strong><small>Everyone in one room</small></span>
+      </button>
+      <div class="section-title"><span>PRIVATE MESSAGES</span><button id="new-chat-btn" class="add-btn" title="New private chat">+</button></div>
+      <div id="people-list" class="people-list"><p class="tiny muted pad">Loading people…</p></div>
+      <div class="side-bottom">
+        <span class="tiny muted">Messages sync in real time</span>
+        <button id="signout-btn" class="text-btn">Sign out</button>
+      </div>
+    </aside>
+
+    <section class="chat-panel">
+      <header class="chat-header">
+        <div class="chat-heading">
+          <div id="room-avatar" class="avatar room-avatar">#</div>
+          <div><h2 id="room-title">Group chat</h2><p id="room-subtitle" class="muted">Messages shared with everyone</p></div>
+        </div>
+        <div class="header-status"><span class="status-dot"></span><span id="header-status-text">Connected</span></div>
+      </header>
+
+      <div id="messages" class="messages">
+        <div class="empty-state"><div class="empty-symbol">✦</div><h3>Welcome to Nightline</h3><p>Your conversations will appear here.</p></div>
+      </div>
+
+      <form id="message-form" class="composer">
+        <div id="emoji-bar" class="emoji-bar" aria-label="Emoji shortcuts">
+          <button type="button">😀</button><button type="button">😂</button><button type="button">❤️</button>
+          <button type="button">✨</button><button type="button">👍</button><button type="button">🥹</button>
+        </div>
+        <div class="compose-row">
+          <textarea id="message-input" rows="1" maxlength="2000" placeholder="Write a message…" autocomplete="off"></textarea>
+          <button class="send-btn" type="submit" aria-label="Send message">↑</button>
+        </div>
+        <p class="composer-note">Enter to send · Shift + Enter for a new line</p>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="username-dialog" class="modal">
+    <form id="username-form" method="dialog">
+      <p class="eyebrow">YOUR PROFILE</p><h2>Choose a username</h2>
+      <p class="muted">This is how other people will see you.</p>
+      <input id="username-input" maxlength="24" minlength="2" placeholder="Your name" required>
+      <button class="primary wide" type="submit">Continue</button>
+    </form>
+  </dialog>
+  <dialog id="people-dialog" class="modal">
+    <form method="dialog" class="modal-close-row"><button class="icon-btn" aria-label="Close">✕</button></form>
+    <p class="eyebrow">START A CONVERSATION</p><h2>Choose someone</h2>
+    <div id="people-picker" class="picker-list"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

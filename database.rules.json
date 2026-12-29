@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "status": {
+      ".read": "auth != null && auth.token.chatAccess == true",
+      "$uid": {
+        ".write": "auth != null && auth.token.chatAccess == true && auth.uid === $uid"
+      }
+    }
+  }
+}
