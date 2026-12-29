@@ -5,18 +5,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
-  <title>Nightline — Private Chat</title>
+  <title>Nightline</title>
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
+
+  <!-- PASSWORD SCREEN -->
   <main id="gate" class="gate">
     <section class="gate-card">
+
       <div class="brand-mark">N</div>
 
       <h1>Nightline</h1>
 
       <form id="gate-form">
-        <label for="passcode">Shared passcode</label>
 
         <input
           id="passcode"
@@ -33,13 +36,17 @@
         </button>
 
         <p id="gate-error" class="error" aria-live="polite"></p>
+
       </form>
 
     </section>
   </main>
 
+  <!-- CHAT APPLICATION -->
   <main id="app" class="app hidden">
+
     <aside class="sidebar">
+
       <div class="side-head">
         <div class="brand-mark small">N</div>
         <div>
@@ -50,10 +57,12 @@
 
       <div class="profile">
         <div class="avatar" id="my-avatar">?</div>
+
         <div class="profile-copy">
           <strong id="my-name">You</strong>
           <span class="online-label">● Online</span>
         </div>
+
         <button id="rename-btn" class="icon-btn" title="Change username" aria-label="Change username">✎</button>
       </div>
 
@@ -78,16 +87,21 @@
         <span class="tiny muted">Messages sync in real time</span>
         <button id="signout-btn" class="text-btn">Sign out</button>
       </div>
+
     </aside>
 
     <section class="chat-panel">
+
       <header class="chat-header">
         <div class="chat-heading">
+
           <div id="room-avatar" class="avatar room-avatar">#</div>
+
           <div>
             <h2 id="room-title">Group chat</h2>
             <p id="room-subtitle" class="muted">Messages shared with everyone</p>
           </div>
+
         </div>
 
         <div class="header-status">
@@ -97,14 +111,17 @@
       </header>
 
       <div id="messages" class="messages">
+
         <div class="empty-state">
           <div class="empty-symbol">✦</div>
           <h3>Welcome to Nightline</h3>
           <p>Your conversations will appear here.</p>
         </div>
+
       </div>
 
       <form id="message-form" class="composer">
+
         <div id="emoji-bar" class="emoji-bar" aria-label="Emoji shortcuts">
           <button type="button">😀</button>
           <button type="button">😂</button>
@@ -115,6 +132,7 @@
         </div>
 
         <div class="compose-row">
+
           <textarea
             id="message-input"
             rows="1"
@@ -124,15 +142,22 @@
           ></textarea>
 
           <button class="send-btn" type="submit" aria-label="Send message">↑</button>
+
         </div>
 
         <p class="composer-note">Enter to send · Shift + Enter for a new line</p>
+
       </form>
+
     </section>
+
   </main>
 
+  <!-- USERNAME DIALOG -->
   <dialog id="username-dialog" class="modal">
+
     <form id="username-form" method="dialog">
+
       <p class="eyebrow">YOUR PROFILE</p>
       <h2>Choose a username</h2>
       <p class="muted">This is how other people will see you.</p>
@@ -146,10 +171,14 @@
       >
 
       <button class="primary wide" type="submit">Continue</button>
+
     </form>
+
   </dialog>
 
+  <!-- PRIVATE CHAT DIALOG -->
   <dialog id="people-dialog" class="modal">
+
     <form method="dialog" class="modal-close-row">
       <button class="icon-btn" aria-label="Close">✕</button>
     </form>
@@ -158,10 +187,12 @@
     <h2>Choose someone</h2>
 
     <div id="people-picker" class="picker-list"></div>
+
   </dialog>
 
   <div id="toast" class="toast" role="status"></div>
 
   <script type="module" src="app.js"></script>
+
 </body>
 </html>
