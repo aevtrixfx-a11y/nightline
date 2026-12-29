@@ -51,7 +51,9 @@ const rtdb = getDatabase(app);
 
 // SHARED PASSCODE
 const verifySharedCode = async ({ code }) => {
-  if (code === "1208") return { data: { ok: true } };
+  if (String(code).trim() === "1208") {
+    return { data: { ok: true } };
+  }
   throw new Error("Incorrect passcode");
 };
 
