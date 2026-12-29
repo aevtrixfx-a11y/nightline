@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function hasAccess() {
-      return request.auth != null && request.auth.token.chatAccess == true;
+      return request.auth != null;
     }
     match /users/{uid} {
       allow read: if hasAccess();
