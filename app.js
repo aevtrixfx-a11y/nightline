@@ -18,6 +18,7 @@ const firebaseConfig = {
   storageBucket: "nightline-47f1b.firebasestorage.app",
   messagingSenderId: "232798787624",
   appId: "1:232798787624:web:2f63caa7a032081dc67d1d",
+  databaseURL: "https://nightline-47f1b-default-rtdb.asia-southeast1.firebasedatabase.app",
   measurementId: "G-T0L6YS4CDZ"
 };
 
