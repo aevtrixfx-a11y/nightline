@@ -21,7 +21,9 @@ import {
   limit,
   onSnapshot,
   serverTimestamp,
-  getDocs
+  getDocs,
+  deleteDoc,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 import {
@@ -30,6 +32,7 @@ import {
   set,
   onValue,
   onDisconnect,
+  remove,
   serverTimestamp as rtdbTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
@@ -45,19 +48,19 @@ const firebaseConfig = {
   measurementId: "G-T0L6YS4CDZ"
 };
 
-// INITIALIZE FIREBASE
+// INITIALIZE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const rtdb = getDatabase(app);
 
-// APP VARIABLES
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let currentName = "";
 let activeChat = "group";
 let pendingUsernameResolve = null;
+
 let stopMessages = null;
 let stopPeople = null;
 let stopPresence = null;
@@ -105,14 +108,44 @@ function showGate() {
   $("gate").classList.remove("hidden");
 }
 
+// ADD DELETE BUTTONS
+function installDeleteControls() {
+  if (!$("delete-profile-btn")) {
+    const profileButton = document.createElement("button");
+
+    profileButton.id = "delete-profile-btn";
+    profileButton.type = "button";
+    profileButton.textContent = "Delete My Profile";
+
+    profileButton.style.cssText =
+      "margin-left:8px;padding:7px 10px;border:1px solid #b44;border-radius:7px;background:transparent;color:#c66;cursor:pointer;font-size:12px;";
+
+    $("rename-btn").insertAdjacentElement("afterend", profileButton);
+
+    profileButton.addEventListener("click", deleteMyProfile);
+  }
+
+  if (!$("delete-chat-btn")) {
+    const chatButton = document.createElement("button");
+
+    chatButton.id = "delete-chat-btn";
+    chatButton.type = "button";
+    chatButton.textContent = "Delete Chat";
+
+    chatButton.style.cssText =
+      "margin-left:12px;padding:7px 10px;border:1px solid #b44;border-radius:7px;background:transparent;color:#c66;cursor:pointer;font-size:12px;display:none;";
+
+    $("room-title").insertAdjacentElement("afterend", chatButton);
+
+    chatButton.addEventListener("click", deletePrivateChat);
+  }
+}
+
 // ENTER WITH PASSCODE
 async function enterWithCode(code) {
   $("gate-error").textContent = "";
 
-  const entered = String(code).trim();
-
-  // PASSCODE CHECK
-  if (entered !== "1208") {
+  if (String(code).trim() !== "1208") {
     $("gate-error").textContent = "Incorrect passcode";
     return;
   }
@@ -127,6 +160,8 @@ async function enterWithCode(code) {
     await loadProfile();
 
     showApp();
+    installDeleteControls();
+
     await startPresence();
 
     listenPeople();
@@ -162,6 +197,104 @@ async function loadProfile() {
     displayName: currentName,
     updatedAt: serverTimestamp()
   }, { merge: true });
+}
+
+// DELETE OWN PROFILE
+async function deleteMyProfile() {
+  if (!currentUser) return;
+
+  const confirmed = confirm(
+    "Delete your username and profile from Nightline? You will be signed out."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const uid = currentUser.uid;
+
+    if (stopMessages) stopMessages();
+    if (stopPeople) stopPeople();
+    if (stopPresence) stopPresence();
+
+    await deleteDoc(doc(db, "users", uid));
+
+    // Presence cleanup is best-effort.
+    try {
+      await remove(ref(rtdb, `status/${uid}`));
+    } catch (presenceError) {
+      console.warn("Presence cleanup:", presenceError);
+    }
+
+    await signOut(auth);
+
+    currentUser = null;
+    currentName = "";
+    people = [];
+    presence = {};
+
+    showGate();
+    toast("Your profile was deleted");
+
+  } catch (error) {
+    console.error("PROFILE DELETE ERROR:", error);
+    toast("Could not delete profile: " + error.message);
+  }
+}
+
+// DELETE PRIVATE CHAT FOR BOTH PARTICIPANTS
+async function deletePrivateChat() {
+  if (!currentUser || activeChat === "group") return;
+
+  const chatId = activeChat;
+
+  const confirmed = confirm(
+    "Delete this entire private conversation for BOTH participants, including all messages? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  const button = $("delete-chat-btn");
+  button.disabled = true;
+  button.textContent = "Deleting...";
+
+  try {
+    const messagesRef = collection(db, "chats", chatId, "messages");
+    const messagesSnap = await getDocs(messagesRef);
+
+    // Delete messages in batches of 450.
+    const messageDocs = messagesSnap.docs;
+
+    for (let i = 0; i < messageDocs.length; i += 450) {
+      const batch = writeBatch(db);
+
+      messageDocs.slice(i, i + 450).forEach(messageDoc => {
+        batch.delete(messageDoc.ref);
+      });
+
+      await batch.commit();
+    }
+
+    // Delete the conversation document.
+    await deleteDoc(doc(db, "chats", chatId));
+
+    if (stopMessages) {
+      stopMessages();
+      stopMessages = null;
+    }
+
+    window.activeOtherUid = "";
+    openChat("group");
+
+    toast("Private chat deleted for both participants");
+
+  } catch (error) {
+    console.error("DELETE CHAT ERROR:", error);
+    toast("Could not delete chat: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Delete Chat";
+  }
 }
 
 // ONLINE STATUS
@@ -272,11 +405,17 @@ async function openPrivateChat(otherUid) {
 function openChat(chatId) {
   activeChat = chatId;
 
-  if (stopMessages) stopMessages();
+  if (stopMessages) {
+    stopMessages();
+    stopMessages = null;
+  }
 
   const isGroup = chatId === "group";
 
   $("group-btn").classList.toggle("active", isGroup);
+
+  $("delete-chat-btn").style.display =
+    isGroup ? "none" : "inline-block";
 
   $("room-title").textContent = isGroup
     ? "Group chat"
@@ -394,13 +533,13 @@ $("gate-form").addEventListener("submit", e => {
   enterWithCode($("passcode").value);
 });
 
-// GROUP CHAT BUTTON
+// GROUP CHAT
 $("group-btn").addEventListener("click", () => {
   window.activeOtherUid = "";
   openChat("group");
 });
 
-// NEW CHAT BUTTON
+// NEW CHAT
 $("new-chat-btn").addEventListener("click", () => {
   $("people-dialog").showModal();
 });
@@ -416,7 +555,7 @@ $("message-input").addEventListener("keydown", e => {
   }
 });
 
-// AUTO RESIZE MESSAGE INPUT
+// AUTO RESIZE
 $("message-input").addEventListener("input", e => {
   e.target.style.height = "auto";
   e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
