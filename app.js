@@ -10,12 +10,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 /* 1) Replace this object with your Firebase project's web-app configuration. */
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  appId: "PASTE_APP_ID_HERE"
+  apiKey: "AIzaSyBXqavIMG1_n2aPs2S8A6hSaOi7CKntoos",
+  authDomain: "nightline-47f1b.firebaseapp.com",
+  projectId: "nightline-47f1b",
+  storageBucket: "nightline-47f1b.firebasestorage.app",
+  messagingSenderId: "232798787624",
+  appId: "1:232798787624:web:2f63caa7a032081dc67d1d",
+  measurementId: "G-T0L6YS4CDZ"
 };
 
 const app = initializeApp(firebaseConfig);
