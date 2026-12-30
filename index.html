@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -18,7 +19,6 @@
       <h1>Nightline</h1>
 
       <form id="gate-form">
-
         <input
           id="passcode"
           type="password"
@@ -34,16 +34,15 @@
         </button>
 
         <p id="gate-error" class="error" aria-live="polite"></p>
-
       </form>
 
     </section>
   </main>
 
-  <!-- RUHANI MESSAGE -->
+  <!-- BIRTHDAY SCREEN -->
   <main id="ruhani-screen" class="gate hidden">
     <section class="gate-card">
-      <h2>HAPPY BIRTHDAY🎂</h2>
+      <h2>HAPPY BIRTHDAY 🎂</h2>
     </section>
   </main>
 
@@ -60,7 +59,9 @@
         </div>
       </div>
 
-      <div class="profile">
+      <!-- PROFILE -->
+      <div class="profile" id="profile">
+
         <div class="avatar" id="my-avatar">?</div>
 
         <div class="profile-copy">
@@ -68,9 +69,17 @@
           <span class="online-label">● Online</span>
         </div>
 
-        <button id="rename-btn" class="icon-btn" title="Change username" aria-label="Change username">✎</button>
+        <button
+          id="rename-btn"
+          class="icon-btn"
+          type="button"
+          title="Change username"
+          aria-label="Change username"
+        >✎</button>
+
       </div>
 
+      <!-- GROUP CHAT -->
       <button id="group-btn" class="room-button active">
         <span class="room-icon">#</span>
         <span>
@@ -79,9 +88,15 @@
         </span>
       </button>
 
+      <!-- PRIVATE MESSAGES -->
       <div class="section-title">
         <span>PRIVATE MESSAGES</span>
-        <button id="new-chat-btn" class="add-btn" title="New private chat">+</button>
+        <button
+          id="new-chat-btn"
+          class="add-btn"
+          type="button"
+          title="New private chat"
+        >+</button>
       </div>
 
       <div id="people-list" class="people-list">
@@ -90,19 +105,26 @@
 
       <div class="side-bottom">
         <span class="tiny muted">Messages sync in real time</span>
-        <button id="signout-btn" class="text-btn">Sign out</button>
+        <button id="signout-btn" class="text-btn" type="button">
+          Sign out
+        </button>
       </div>
 
     </aside>
 
+    <!-- CHAT PANEL -->
     <section class="chat-panel">
 
       <header class="chat-header">
+
         <div class="chat-heading">
           <div id="room-avatar" class="avatar room-avatar">#</div>
+
           <div>
             <h2 id="room-title">Group chat</h2>
-            <p id="room-subtitle" class="muted">Messages shared with everyone</p>
+            <p id="room-subtitle" class="muted">
+              Messages shared with everyone
+            </p>
           </div>
         </div>
 
@@ -110,8 +132,10 @@
           <span class="status-dot"></span>
           <span id="header-status-text">Connected</span>
         </div>
+
       </header>
 
+      <!-- MESSAGES -->
       <div id="messages" class="messages">
         <div class="empty-state">
           <div class="empty-symbol">✦</div>
@@ -120,6 +144,7 @@
         </div>
       </div>
 
+      <!-- MESSAGE COMPOSER -->
       <form id="message-form" class="composer">
 
         <div id="emoji-bar" class="emoji-bar" aria-label="Emoji shortcuts">
@@ -140,10 +165,16 @@
             autocomplete="off"
           ></textarea>
 
-          <button class="send-btn" type="submit" aria-label="Send message">↑</button>
+          <button
+            class="send-btn"
+            type="submit"
+            aria-label="Send message"
+          >↑</button>
         </div>
 
-        <p class="composer-note">Enter to send · Shift + Enter for a new line</p>
+        <p class="composer-note">
+          Enter to send · Shift + Enter for a new line
+        </p>
 
       </form>
 
@@ -153,6 +184,7 @@
 
   <!-- USERNAME DIALOG -->
   <dialog id="username-dialog" class="modal">
+
     <form id="username-form" method="dialog">
       <p class="eyebrow">YOUR PROFILE</p>
       <h2>Choose a username</h2>
@@ -166,12 +198,16 @@
         required
       >
 
-      <button class="primary wide" type="submit">Continue</button>
+      <button class="primary wide" type="submit">
+        Continue
+      </button>
     </form>
+
   </dialog>
 
   <!-- PRIVATE CHAT DIALOG -->
   <dialog id="people-dialog" class="modal">
+
     <form method="dialog" class="modal-close-row">
       <button class="icon-btn" aria-label="Close">✕</button>
     </form>
@@ -180,17 +216,20 @@
     <h2>Choose someone</h2>
 
     <div id="people-picker" class="picker-list"></div>
+
   </dialog>
 
+  <!-- TOAST -->
   <div id="toast" class="toast" role="status"></div>
 
-  <!-- PASSCODE HANDLER -->
+  <!-- SPECIAL PASSCODE -->
   <script>
     document.getElementById("gate-form").addEventListener("submit", function(e) {
       const code = document.getElementById("passcode").value.trim();
 
       if (code === "1210") {
         e.preventDefault();
+        e.stopImmediatePropagation();
 
         document.getElementById("gate").classList.add("hidden");
         document.getElementById("app").classList.add("hidden");
@@ -199,8 +238,8 @@
     });
   </script>
 
+  <!-- FIREBASE APPLICATION -->
   <script type="module" src="app.js"></script>
 
 </body>
 </html>
-```
