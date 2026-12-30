@@ -68,6 +68,9 @@ let stopPresence = null;
 let people = [];
 let presence = {};
 
+let profileMenu = null;
+let holdTimer = null;
+
 // NOTIFICATIONS
 function toast(message) {
   $("toast").textContent = message;
@@ -108,23 +111,87 @@ function showGate() {
   $("gate").classList.remove("hidden");
 }
 
-// ADD DELETE BUTTONS
+// PROFILE MENU
+function closeProfileMenu() {
+  if (profileMenu) {
+    profileMenu.classList.add("hidden");
+  }
+}
+
+function toggleProfileMenu() {
+  if (!profileMenu) return;
+  profileMenu.classList.toggle("hidden");
+}
+
 function installDeleteControls() {
-  if (!$("delete-profile-btn")) {
-    const profileButton = document.createElement("button");
+  const profile = $("profile");
 
-    profileButton.id = "delete-profile-btn";
-    profileButton.type = "button";
-    profileButton.textContent = "Delete My Profile";
+  // Create profile menu only once
+  if (!profileMenu && profile) {
+    profileMenu = document.createElement("div");
+    profileMenu.className = "profile-menu hidden";
+    profileMenu.id = "profile-menu";
 
-    profileButton.style.cssText =
-      "margin-left:8px;padding:7px 10px;border:1px solid #b44;border-radius:7px;background:transparent;color:#c66;cursor:pointer;font-size:12px;";
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete My Profile";
 
-    $("rename-btn").insertAdjacentElement("afterend", profileButton);
+    deleteButton.addEventListener("click", () => {
+      closeProfileMenu();
+      deleteMyProfile();
+    });
 
-    profileButton.addEventListener("click", deleteMyProfile);
+    profileMenu.appendChild(deleteButton);
+    profile.appendChild(profileMenu);
+
+    // Press and hold on mobile
+    profile.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) return;
+
+      clearTimeout(holdTimer);
+
+      holdTimer = setTimeout(() => {
+        toggleProfileMenu();
+      }, 550);
+    });
+
+    profile.addEventListener("pointerup", () => {
+      clearTimeout(holdTimer);
+    });
+
+    profile.addEventListener("pointerleave", () => {
+      clearTimeout(holdTimer);
+    });
+
+    profile.addEventListener("pointercancel", () => {
+      clearTimeout(holdTimer);
+    });
+
+    // Right-click on desktop
+    profile.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      toggleProfileMenu();
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener("click", event => {
+      if (
+        profileMenu &&
+        !profile.contains(event.target)
+      ) {
+        closeProfileMenu();
+      }
+    });
+
+    // Close menu with Escape
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeProfileMenu();
+      }
+    });
   }
 
+  // Create private chat delete button
   if (!$("delete-chat-btn")) {
     const chatButton = document.createElement("button");
 
@@ -216,9 +283,11 @@ async function deleteMyProfile() {
     if (stopPeople) stopPeople();
     if (stopPresence) stopPresence();
 
+    closeProfileMenu();
+
     await deleteDoc(doc(db, "users", uid));
 
-    // Presence cleanup is best-effort.
+    // Presence cleanup is best-effort
     try {
       await remove(ref(rtdb, `status/${uid}`));
     } catch (presenceError) {
@@ -261,7 +330,6 @@ async function deletePrivateChat() {
     const messagesRef = collection(db, "chats", chatId, "messages");
     const messagesSnap = await getDocs(messagesRef);
 
-    // Delete messages in batches of 450.
     const messageDocs = messagesSnap.docs;
 
     for (let i = 0; i < messageDocs.length; i += 450) {
@@ -274,7 +342,6 @@ async function deletePrivateChat() {
       await batch.commit();
     }
 
-    // Delete the conversation document.
     await deleteDoc(doc(db, "chats", chatId));
 
     if (stopMessages) {
@@ -632,6 +699,8 @@ $("signout-btn").addEventListener("click", async () => {
   if (stopMessages) stopMessages();
   if (stopPeople) stopPeople();
   if (stopPresence) stopPresence();
+
+  closeProfileMenu();
 
   await signOut(auth);
 
