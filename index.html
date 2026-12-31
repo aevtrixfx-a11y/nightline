@@ -14,7 +14,6 @@
   <!-- PASSWORD SCREEN -->
   <main id="gate" class="gate">
     <section class="gate-card">
-
       <div class="brand-mark">N</div>
       <h1>Nightline</h1>
 
@@ -35,7 +34,6 @@
 
         <p id="gate-error" class="error" aria-live="polite"></p>
       </form>
-
     </section>
   </main>
 
@@ -49,6 +47,7 @@
   <!-- CHAT APPLICATION -->
   <main id="app" class="app hidden">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
       <div class="side-head">
@@ -61,7 +60,6 @@
 
       <!-- PROFILE -->
       <div class="profile" id="profile">
-
         <div class="avatar" id="my-avatar">?</div>
 
         <div class="profile-copy">
@@ -76,33 +74,46 @@
           title="Change username"
           aria-label="Change username"
         >✎</button>
-
       </div>
 
       <!-- GROUP CHAT -->
-      <button id="group-btn" class="room-button active">
-        <span class="room-icon">#</span>
-        <span>
-          <strong>Group chat</strong>
-          <small>Everyone in one room</small>
-        </span>
-      </button>
+      <div class="sidebar-section">
+        <p class="sidebar-label">MESSAGES</p>
 
-      <!-- PRIVATE MESSAGES -->
-      <div class="section-title">
-        <span>PRIVATE MESSAGES</span>
-        <button
-          id="new-chat-btn"
-          class="add-btn"
-          type="button"
-          title="New private chat"
-        >+</button>
+        <button id="group-btn" class="room-button active" type="button">
+          <span class="nav-icon group-icon">#</span>
+          <span class="room-copy">
+            <strong>Group chat</strong>
+            <small>Everyone in one room</small>
+          </span>
+        </button>
       </div>
 
-      <div id="people-list" class="people-list">
-        <p class="tiny muted pad">Loading people…</p>
+      <!-- PERSONAL CHATS -->
+      <div class="personal-section">
+
+        <div class="section-title">
+          <div class="section-heading">
+            <span class="nav-icon personal-icon">☷</span>
+            <span>PERSONAL CHATS</span>
+          </div>
+
+          <button
+            id="new-chat-btn"
+            class="add-btn"
+            type="button"
+            title="New personal chat"
+            aria-label="New personal chat"
+          >+</button>
+        </div>
+
+        <div id="people-list" class="people-list">
+          <p class="tiny muted pad">Loading people…</p>
+        </div>
+
       </div>
 
+      <!-- SIDEBAR FOOTER -->
       <div class="side-bottom">
         <span class="tiny muted">Messages sync in real time</span>
         <button id="signout-btn" class="text-btn" type="button">
@@ -184,7 +195,6 @@
 
   <!-- USERNAME DIALOG -->
   <dialog id="username-dialog" class="modal">
-
     <form id="username-form" method="dialog">
       <p class="eyebrow">YOUR PROFILE</p>
       <h2>Choose a username</h2>
@@ -202,10 +212,9 @@
         Continue
       </button>
     </form>
-
   </dialog>
 
-  <!-- PRIVATE CHAT DIALOG -->
+  <!-- PERSONAL CHAT DIALOG -->
   <dialog id="people-dialog" class="modal">
 
     <form method="dialog" class="modal-close-row">
