@@ -36,10 +36,7 @@ import {
   serverTimestamp as rtdbTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-// =================================
 // FIREBASE CONFIGURATION
-// =================================
-
 const firebaseConfig = {
   apiKey: "AIzaSyBXqavIMG1_n2aPs2S8A6hSaOi7CKntoos",
   authDomain: "nightline-47f1b.firebaseapp.com",
@@ -51,10 +48,7 @@ const firebaseConfig = {
   measurementId: "G-T0L6YS4CDZ"
 };
 
-// =================================
 // INITIALIZE FIREBASE
-// =================================
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -75,16 +69,9 @@ let people = [];
 let presence = {};
 
 let profileMenu = null;
-let holdTimer = null;
-let longPressTriggered = false;
+let entering = false;
 
-// Prevent multiple login attempts
-let isEntering = false;
-
-// =================================
 // NOTIFICATIONS
-// =================================
-
 function toast(message) {
   $("toast").textContent = message;
   $("toast").classList.add("show");
@@ -135,38 +122,63 @@ function closeProfileMenu() {
   if (profileMenu) {
     profileMenu.classList.add("hidden");
   }
-}
 
-function openProfileMenu() {
-  if (profileMenu) {
-    profileMenu.classList.remove("hidden");
+  const trigger = $("profile-menu-trigger");
+
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "false");
   }
-}
-
-function toggleProfileMenu() {
-  if (!profileMenu) return;
-
-  profileMenu.classList.toggle("hidden");
 }
 
 function installDeleteControls() {
   const profile = $("profile");
 
-  if (!profile) return;
+  if (!profile) {
+    console.error("Profile element not found.");
+    return;
+  }
 
+  // CREATE MENU ONLY ONCE
   if (!profileMenu) {
+    let menuTrigger = $("profile-menu-trigger");
+
+    // CREATE THREE-DOT BUTTON
+    if (!menuTrigger) {
+      menuTrigger = document.createElement("button");
+
+      menuTrigger.id = "profile-menu-trigger";
+      menuTrigger.type = "button";
+      menuTrigger.textContent = "⋯";
+
+      menuTrigger.setAttribute(
+        "aria-label",
+        "Profile options"
+      );
+
+      menuTrigger.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+      profile.appendChild(menuTrigger);
+    }
+
+    // CREATE MENU
     profileMenu = document.createElement("div");
 
-    profileMenu.className = "profile-menu hidden";
     profileMenu.id = "profile-menu";
+    profileMenu.className = "profile-menu hidden";
 
+    // DELETE PROFILE BUTTON
     const deleteButton = document.createElement("button");
 
     deleteButton.type = "button";
     deleteButton.textContent = "Delete My Profile";
 
     deleteButton.addEventListener("click", event => {
+      event.preventDefault();
       event.stopPropagation();
+
       closeProfileMenu();
       deleteMyProfile();
     });
@@ -174,57 +186,35 @@ function installDeleteControls() {
     profileMenu.appendChild(deleteButton);
     profile.appendChild(profileMenu);
 
-    // MOBILE: PRESS AND HOLD
-    profile.addEventListener("pointerdown", event => {
-      if (event.target.closest("button")) return;
-
-      longPressTriggered = false;
-      clearTimeout(holdTimer);
-
-      holdTimer = setTimeout(() => {
-        longPressTriggered = true;
-        openProfileMenu();
-      }, 600);
-    });
-
-    profile.addEventListener("pointerup", () => {
-      clearTimeout(holdTimer);
-    });
-
-    profile.addEventListener("pointerleave", () => {
-      clearTimeout(holdTimer);
-    });
-
-    profile.addEventListener("pointercancel", () => {
-      clearTimeout(holdTimer);
-    });
-
-    // PREVENT LONG-PRESS CLICK FROM CLOSING MENU
-    profile.addEventListener("click", event => {
-      if (longPressTriggered) {
-        event.preventDefault();
-        event.stopPropagation();
-        longPressTriggered = false;
-      }
-    }, true);
-
-    // DESKTOP: RIGHT CLICK
-    profile.addEventListener("contextmenu", event => {
+    // THREE-DOT BUTTON ACTION
+    menuTrigger.addEventListener("click", event => {
       event.preventDefault();
-      toggleProfileMenu();
+      event.stopPropagation();
+
+      const isOpen =
+        !profileMenu.classList.contains("hidden");
+
+      profileMenu.classList.toggle("hidden", isOpen);
+
+      menuTrigger.setAttribute(
+        "aria-expanded",
+        String(!isOpen)
+      );
+    });
+
+    // PREVENT MENU CLICK FROM CLOSING ITSELF
+    profileMenu.addEventListener("click", event => {
+      event.stopPropagation();
     });
 
     // CLOSE WHEN CLICKING OUTSIDE
     document.addEventListener("click", event => {
-      if (
-        profileMenu &&
-        !profile.contains(event.target)
-      ) {
+      if (!profile.contains(event.target)) {
         closeProfileMenu();
       }
     });
 
-    // ESCAPE KEY
+    // CLOSE WITH ESCAPE
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         closeProfileMenu();
@@ -257,7 +247,10 @@ function installDeleteControls() {
       chatButton
     );
 
-    chatButton.addEventListener("click", deletePrivateChat);
+    chatButton.addEventListener(
+      "click",
+      deletePrivateChat
+    );
   }
 }
 
@@ -266,18 +259,16 @@ function installDeleteControls() {
 // =================================
 
 async function enterWithCode(code) {
-  if (isEntering) return;
-
-  const passcode = String(code).trim();
+  if (entering) return;
 
   $("gate-error").textContent = "";
 
-  if (passcode !== "1208") {
+  if (String(code).trim() !== "1208") {
     $("gate-error").textContent = "Incorrect passcode";
     return;
   }
 
-  isEntering = true;
+  entering = true;
 
   const enterButton = $("gate-form").querySelector(
     'button[type="submit"]'
@@ -285,49 +276,43 @@ async function enterWithCode(code) {
 
   if (enterButton) {
     enterButton.disabled = true;
-    enterButton.innerHTML = "Entering...";
+    enterButton.textContent = "Entering...";
   }
 
   try {
-    // SIGN IN
     if (!auth.currentUser) {
       await signInAnonymously(auth);
     }
 
     currentUser = auth.currentUser;
 
-    // LOAD PROFILE
     await loadProfile();
 
-    // SHOW CHAT WITHOUT WAITING FOR PRESENCE
     showApp();
 
     installDeleteControls();
 
-    // START CHAT LISTENERS
     listenPeople();
 
-    // OPEN GROUP CHAT
     openChat("group");
 
-    // START ONLINE STATUS IN BACKGROUND
+    // Do not hold up the chat interface while presence starts.
     startPresence().catch(error => {
       console.error("PRESENCE ERROR:", error);
-      toast("Online status unavailable");
     });
 
   } catch (error) {
-    console.error("NIGHTLINE LOGIN ERROR:", error);
+    console.error("NIGHTLINE ERROR:", error);
 
     $("gate-error").textContent =
-      error.message || "Could not enter. Try again.";
+      error.message || "Could not enter. Check Firebase setup.";
 
   } finally {
-    isEntering = false;
+    entering = false;
 
     if (enterButton) {
       enterButton.disabled = false;
-      enterButton.innerHTML = 'Enter <span>→</span>';
+      enterButton.textContent = "Enter";
     }
   }
 }
@@ -402,6 +387,7 @@ async function deleteMyProfile() {
 
   } catch (error) {
     console.error("PROFILE DELETE ERROR:", error);
+
     toast("Could not delete profile: " + error.message);
   }
 }
@@ -462,6 +448,7 @@ async function deletePrivateChat() {
 
   } catch (error) {
     console.error("DELETE CHAT ERROR:", error);
+
     toast("Could not delete chat: " + error.message);
 
   } finally {
@@ -631,8 +618,12 @@ function openChat(chatId) {
 
   $("group-btn").classList.toggle("active", isGroup);
 
-  $("delete-chat-btn").style.display =
-    isGroup ? "none" : "inline-block";
+  const deleteChatButton = $("delete-chat-btn");
+
+  if (deleteChatButton) {
+    deleteChatButton.style.display =
+      isGroup ? "none" : "inline-block";
+  }
 
   $("room-title").textContent = isGroup
     ? "Group chat"
@@ -767,6 +758,7 @@ async function sendMessage(event) {
 
   } catch (error) {
     $("message-input").value = messageText;
+
     toast("Could not send: " + error.message);
   }
 }
