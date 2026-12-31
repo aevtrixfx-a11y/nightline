@@ -36,7 +36,7 @@ import {
   serverTimestamp as rtdbTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-// FIREBASE CONFIGURATION
+// FIREBASE
 const firebaseConfig = {
   apiKey: "AIzaSyBXqavIMG1_n2aPs2S8A6hSaOi7CKntoos",
   authDomain: "nightline-47f1b.firebaseapp.com",
@@ -48,7 +48,6 @@ const firebaseConfig = {
   measurementId: "G-T0L6YS4CDZ"
 };
 
-// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -69,14 +68,22 @@ let people = [];
 let presence = {};
 
 let profileMenu = null;
+let holdTimer = null;
+let longPressTriggered = false;
+let suppressProfileClick = false;
 let entering = false;
 
-// NOTIFICATIONS
+// =====================================
+// TOAST
+// =====================================
+
 function toast(message) {
   $("toast").textContent = message;
   $("toast").classList.add("show");
 
-  setTimeout(() => {
+  clearTimeout(toast.timer);
+
+  toast.timer = setTimeout(() => {
     $("toast").classList.remove("show");
   }, 2600);
 }
@@ -114,66 +121,44 @@ function showGate() {
   $("gate").classList.remove("hidden");
 }
 
-// =================================
-// PROFILE MENU
-// =================================
+// =====================================
+// PROFILE HOLD-TO-DELETE MENU
+// =====================================
+
+function openProfileMenu() {
+  if (!profileMenu) return;
+
+  profileMenu.classList.remove("hidden");
+  profileMenu.setAttribute("aria-hidden", "false");
+}
 
 function closeProfileMenu() {
-  if (profileMenu) {
-    profileMenu.classList.add("hidden");
-  }
+  if (!profileMenu) return;
 
-  const trigger = $("profile-menu-trigger");
-
-  if (trigger) {
-    trigger.setAttribute("aria-expanded", "false");
-  }
+  profileMenu.classList.add("hidden");
+  profileMenu.setAttribute("aria-hidden", "true");
 }
 
 function installDeleteControls() {
   const profile = $("profile");
 
-  if (!profile) {
-    console.error("Profile element not found.");
-    return;
-  }
+  if (!profile) return;
 
-  // CREATE MENU ONLY ONCE
+  // Create menu once.
   if (!profileMenu) {
-    let menuTrigger = $("profile-menu-trigger");
-
-    // CREATE THREE-DOT BUTTON
-    if (!menuTrigger) {
-      menuTrigger = document.createElement("button");
-
-      menuTrigger.id = "profile-menu-trigger";
-      menuTrigger.type = "button";
-      menuTrigger.textContent = "⋯";
-
-      menuTrigger.setAttribute(
-        "aria-label",
-        "Profile options"
-      );
-
-      menuTrigger.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-      profile.appendChild(menuTrigger);
-    }
-
-    // CREATE MENU
     profileMenu = document.createElement("div");
 
     profileMenu.id = "profile-menu";
     profileMenu.className = "profile-menu hidden";
+    profileMenu.setAttribute("role", "menu");
+    profileMenu.setAttribute("aria-hidden", "true");
 
-    // DELETE PROFILE BUTTON
     const deleteButton = document.createElement("button");
 
     deleteButton.type = "button";
-    deleteButton.textContent = "Delete My Profile";
+    deleteButton.className = "profile-delete-option";
+    deleteButton.textContent = "Delete my profile";
+    deleteButton.setAttribute("role", "menuitem");
 
     deleteButton.addEventListener("click", event => {
       event.preventDefault();
@@ -186,77 +171,100 @@ function installDeleteControls() {
     profileMenu.appendChild(deleteButton);
     profile.appendChild(profileMenu);
 
-    // THREE-DOT BUTTON ACTION
-    menuTrigger.addEventListener("click", event => {
-      event.preventDefault();
+    // Keep menu open when interacting with it.
+    profileMenu.addEventListener("pointerdown", event => {
       event.stopPropagation();
-
-      const isOpen =
-        !profileMenu.classList.contains("hidden");
-
-      profileMenu.classList.toggle("hidden", isOpen);
-
-      menuTrigger.setAttribute(
-        "aria-expanded",
-        String(!isOpen)
-      );
     });
 
-    // PREVENT MENU CLICK FROM CLOSING ITSELF
     profileMenu.addEventListener("click", event => {
       event.stopPropagation();
     });
 
-    // CLOSE WHEN CLICKING OUTSIDE
-    document.addEventListener("click", event => {
+    // Close only when clicking outside the profile.
+    document.addEventListener("pointerdown", event => {
       if (!profile.contains(event.target)) {
         closeProfileMenu();
       }
     });
 
-    // CLOSE WITH ESCAPE
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         closeProfileMenu();
       }
     });
+
+    // HOLD TO OPEN.
+    profile.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) return;
+
+      if (event.pointerType === "mouse" && event.button !== 0) {
+        return;
+      }
+
+      clearTimeout(holdTimer);
+
+      longPressTriggered = false;
+      suppressProfileClick = false;
+
+      holdTimer = setTimeout(() => {
+        longPressTriggered = true;
+        suppressProfileClick = true;
+
+        openProfileMenu();
+
+        // Small vibration on supported mobile devices.
+        if (
+          event.pointerType === "touch" &&
+          navigator.vibrate
+        ) {
+          navigator.vibrate(25);
+        }
+      }, 600);
+    });
+
+    const cancelHold = () => {
+      clearTimeout(holdTimer);
+    };
+
+    profile.addEventListener("pointerup", cancelHold);
+    profile.addEventListener("pointercancel", cancelHold);
+    profile.addEventListener("pointerleave", cancelHold);
+
+    // Stop the click generated after a successful hold.
+    profile.addEventListener("click", event => {
+      if (suppressProfileClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressProfileClick = false;
+      }
+    }, true);
+
+    // Prevent the browser's long-press context menu.
+    profile.addEventListener("contextmenu", event => {
+      event.preventDefault();
+    });
   }
 
-  // PRIVATE CHAT DELETE BUTTON
+  // Private chat delete button.
   if (!$("delete-chat-btn")) {
     const chatButton = document.createElement("button");
 
     chatButton.id = "delete-chat-btn";
     chatButton.type = "button";
-    chatButton.textContent = "Delete Chat";
-
-    chatButton.style.cssText = `
-      margin-left:12px;
-      padding:7px 10px;
-      border:1px solid #b44;
-      border-radius:7px;
-      background:transparent;
-      color:#c66;
-      cursor:pointer;
-      font-size:12px;
-      display:none;
-    `;
+    chatButton.textContent = "Delete chat";
 
     $("room-title").insertAdjacentElement(
       "afterend",
       chatButton
     );
 
-    chatButton.addEventListener(
-      "click",
-      deletePrivateChat
-    );
+    chatButton.addEventListener("click", deletePrivateChat);
   }
 }
 
-// =================================
+// =====================================
 // ENTER WITH PASSCODE
-// =================================
+// =====================================
 
 async function enterWithCode(code) {
   if (entering) return;
@@ -289,14 +297,11 @@ async function enterWithCode(code) {
     await loadProfile();
 
     showApp();
-
     installDeleteControls();
 
     listenPeople();
-
     openChat("group");
 
-    // Do not hold up the chat interface while presence starts.
     startPresence().catch(error => {
       console.error("PRESENCE ERROR:", error);
     });
@@ -312,14 +317,14 @@ async function enterWithCode(code) {
 
     if (enterButton) {
       enterButton.disabled = false;
-      enterButton.textContent = "Enter";
+      enterButton.innerHTML = 'Enter <span>→</span>';
     }
   }
 }
 
-// =================================
-// USER PROFILE
-// =================================
+// =====================================
+// LOAD PROFILE
+// =====================================
 
 async function loadProfile() {
   const userRef = doc(db, "users", currentUser.uid);
@@ -344,9 +349,9 @@ async function loadProfile() {
   }, { merge: true });
 }
 
-// =================================
-// DELETE OWN PROFILE
-// =================================
+// =====================================
+// DELETE PROFILE
+// =====================================
 
 async function deleteMyProfile() {
   if (!currentUser) return;
@@ -364,14 +369,12 @@ async function deleteMyProfile() {
     if (stopPeople) stopPeople();
     if (stopPresence) stopPresence();
 
-    closeProfileMenu();
-
     await deleteDoc(doc(db, "users", uid));
 
     try {
       await remove(ref(rtdb, `status/${uid}`));
-    } catch (presenceError) {
-      console.warn("Presence cleanup:", presenceError);
+    } catch (error) {
+      console.warn("Presence cleanup:", error);
     }
 
     await signOut(auth);
@@ -381,20 +384,20 @@ async function deleteMyProfile() {
     people = [];
     presence = {};
 
+    closeProfileMenu();
     showGate();
 
     toast("Your profile was deleted");
 
   } catch (error) {
     console.error("PROFILE DELETE ERROR:", error);
-
     toast("Could not delete profile: " + error.message);
   }
 }
 
-// =================================
+// =====================================
 // DELETE PRIVATE CHAT
-// =================================
+// =====================================
 
 async function deletePrivateChat() {
   if (!currentUser || activeChat === "group") return;
@@ -441,25 +444,23 @@ async function deletePrivateChat() {
     }
 
     window.activeOtherUid = "";
-
     openChat("group");
 
-    toast("Private chat deleted for both participants");
+    toast("Private chat deleted");
 
   } catch (error) {
     console.error("DELETE CHAT ERROR:", error);
-
     toast("Could not delete chat: " + error.message);
 
   } finally {
     button.disabled = false;
-    button.textContent = "Delete Chat";
+    button.textContent = "Delete chat";
   }
 }
 
-// =================================
+// =====================================
 // ONLINE STATUS
-// =================================
+// =====================================
 
 async function startPresence() {
   const statusRef = ref(
@@ -488,9 +489,9 @@ async function startPresence() {
   );
 }
 
-// =================================
-// LOAD MEMBERS
-// =================================
+// =====================================
+// LOAD PEOPLE
+// =====================================
 
 function listenPeople() {
   if (stopPeople) stopPeople();
@@ -516,9 +517,9 @@ function listenPeople() {
   );
 }
 
-// =================================
-// DISPLAY MEMBERS
-// =================================
+// =====================================
+// RENDER PEOPLE
+// =====================================
 
 function renderPeople() {
   const online = p =>
@@ -553,20 +554,16 @@ function renderPeople() {
   });
 }
 
-// =================================
-// PRIVATE CHAT
-// =================================
+// =====================================
+// OPEN PRIVATE CHAT
+// =====================================
 
 async function openPrivateChat(otherUid) {
   try {
     const existing = await getDocs(
       query(
         collection(db, "chats"),
-        where(
-          "participants",
-          "array-contains",
-          currentUser.uid
-        )
+        where("participants", "array-contains", currentUser.uid)
       )
     );
 
@@ -594,7 +591,6 @@ async function openPrivateChat(otherUid) {
     );
 
     window.activeOtherUid = otherUid;
-
     openChat(chatRef.id);
 
   } catch (error) {
@@ -602,9 +598,9 @@ async function openPrivateChat(otherUid) {
   }
 }
 
-// =================================
+// =====================================
 // OPEN CHAT
-// =================================
+// =====================================
 
 function openChat(chatId) {
   activeChat = chatId;
@@ -618,12 +614,8 @@ function openChat(chatId) {
 
   $("group-btn").classList.toggle("active", isGroup);
 
-  const deleteChatButton = $("delete-chat-btn");
-
-  if (deleteChatButton) {
-    deleteChatButton.style.display =
-      isGroup ? "none" : "inline-block";
-  }
+  $("delete-chat-btn").style.display =
+    isGroup ? "none" : "inline-flex";
 
   $("room-title").textContent = isGroup
     ? "Group chat"
@@ -709,15 +701,13 @@ function openChat(chatId) {
         $("messages").scrollHeight;
     },
 
-    error => toast(
-      "Message access error: " + error.message
-    )
+    error => toast("Message access error: " + error.message)
   );
 }
 
-// =================================
+// =====================================
 // SEND MESSAGE
-// =================================
+// =====================================
 
 async function sendMessage(event) {
   event.preventDefault();
@@ -727,6 +717,7 @@ async function sendMessage(event) {
   if (!messageText || !currentUser) return;
 
   $("message-input").value = "";
+  $("message-input").style.height = "auto";
 
   try {
     const payload = {
@@ -749,59 +740,55 @@ async function sendMessage(event) {
 
       await setDoc(
         doc(db, "chats", activeChat),
-        {
-          updatedAt: serverTimestamp()
-        },
+        { updatedAt: serverTimestamp() },
         { merge: true }
       );
     }
 
   } catch (error) {
     $("message-input").value = messageText;
-
     toast("Could not send: " + error.message);
   }
 }
 
-// =================================
+// =====================================
 // GATE FORM
-// =================================
+// =====================================
 
 $("gate-form").addEventListener("submit", event => {
   event.preventDefault();
-
   enterWithCode($("passcode").value);
 });
 
-// =================================
+// =====================================
 // GROUP CHAT
-// =================================
+// =====================================
 
 $("group-btn").addEventListener("click", () => {
   window.activeOtherUid = "";
   openChat("group");
 });
 
-// =================================
+// =====================================
 // NEW PRIVATE CHAT
-// =================================
+// =====================================
 
 $("new-chat-btn").addEventListener("click", () => {
   $("people-dialog").showModal();
 });
 
-// =================================
+// =====================================
 // MESSAGE FORM
-// =================================
+// =====================================
 
 $("message-form").addEventListener(
   "submit",
   sendMessage
 );
 
-// =================================
+// =====================================
 // ENTER TO SEND
-// =================================
+// =====================================
 
 $("message-input").addEventListener("keydown", event => {
   if (
@@ -813,9 +800,9 @@ $("message-input").addEventListener("keydown", event => {
   }
 });
 
-// =================================
-// AUTO RESIZE
-// =================================
+// =====================================
+// AUTO RESIZE MESSAGE INPUT
+// =====================================
 
 $("message-input").addEventListener("input", event => {
   event.target.style.height = "auto";
@@ -824,9 +811,9 @@ $("message-input").addEventListener("input", event => {
     Math.min(event.target.scrollHeight, 120) + "px";
 });
 
-// =================================
-// EMOJI BUTTONS
-// =================================
+// =====================================
+// EMOJI SHORTCUTS
+// =====================================
 
 $("emoji-bar").addEventListener("click", event => {
   if (event.target.tagName !== "BUTTON") return;
@@ -849,18 +836,18 @@ $("emoji-bar").addEventListener("click", event => {
   input.setSelectionRange(position, position);
 });
 
-// =================================
-// RENAME BUTTON
-// =================================
+// =====================================
+// RENAME
+// =====================================
 
 $("rename-btn").addEventListener("click", () => {
   $("username-input").value = currentName;
   $("username-dialog").showModal();
 });
 
-// =================================
+// =====================================
 // USERNAME FORM
-// =================================
+// =====================================
 
 $("username-form").addEventListener(
   "submit",
@@ -906,9 +893,9 @@ $("username-form").addEventListener(
   }
 );
 
-// =================================
+// =====================================
 // SIGN OUT
-// =================================
+// =====================================
 
 $("signout-btn").addEventListener("click", async () => {
   if (stopMessages) stopMessages();
@@ -922,13 +909,12 @@ $("signout-btn").addEventListener("click", async () => {
   currentUser = null;
 
   showGate();
-
   toast("Signed out");
 });
 
-// =================================
+// =====================================
 // AUTH STATE
-// =================================
+// =====================================
 
 onAuthStateChanged(auth, user => {
   if (!user) {
