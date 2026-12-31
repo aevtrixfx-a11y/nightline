@@ -47,81 +47,114 @@
   <!-- CHAT APPLICATION -->
   <main id="app" class="app hidden">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <!-- SLIM ICON SIDEBAR -->
+    <aside class="sidebar slim-sidebar">
 
-      <div class="side-head">
-        <div class="brand-mark small">N</div>
-        <div>
-          <strong>Nightline</strong>
-          <p class="tiny">YOUR PRIVATE SPACE</p>
-        </div>
+      <!-- LOGO -->
+      <div class="side-head slim-logo">
+        <div class="brand-mark small" title="Nightline">N</div>
       </div>
 
-      <!-- PROFILE -->
-      <div class="profile" id="profile">
-        <div class="avatar" id="my-avatar">?</div>
+      <!-- NAVIGATION ICONS -->
+      <nav class="slim-navigation">
 
-        <div class="profile-copy">
-          <strong id="my-name">You</strong>
-          <span class="online-label">● Online</span>
-        </div>
-
-        <button
-          id="rename-btn"
-          class="icon-btn"
-          type="button"
-          title="Change username"
-          aria-label="Change username"
-        >✎</button>
-      </div>
-
-      <!-- GROUP CHAT ICON ONLY -->
-      <div class="sidebar-section">
+        <!-- GROUP CHAT -->
         <button
           id="group-btn"
-          class="room-button active icon-only"
+          class="room-button active slim-nav-btn"
           type="button"
           title="Group chat"
           aria-label="Group chat"
         >
           <span class="nav-icon group-icon">#</span>
         </button>
-      </div>
 
-      <!-- PERSONAL CHATS ICON ONLY -->
-      <div class="personal-section">
-
-        <div class="section-title icon-only-section">
-
-          <span
-            class="nav-icon personal-icon"
-            title="Personal chats"
-            aria-label="Personal chats"
-          >☷</span>
+        <!-- PERSONAL CHATS -->
+        <div class="personal-section slim-personal">
 
           <button
-            id="new-chat-btn"
-            class="add-btn"
+            class="slim-nav-btn personal-nav-btn"
             type="button"
-            title="New personal chat"
-            aria-label="New personal chat"
-          >+</button>
+            title="Personal chats"
+            aria-label="Personal chats"
+            onclick="document.getElementById('people-list').classList.toggle('show-people')"
+          >
+            <svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+                8.5 8.5 0 0 1-7.6 4.7
+                8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+                A8.4 8.4 0 0 1 4 11.5
+                8.5 8.5 0 0 1 8.7 3.9
+                8.4 8.4 0 0 1 12.5 3h.5
+                a8.5 8.5 0 0 1 8 8v.5Z"/>
+              <path d="M8 10h8M8 14h5"/>
+            </svg>
+          </button>
+
+          <div id="people-list" class="people-list">
+            <p class="tiny muted pad">Loading people…</p>
+          </div>
 
         </div>
 
-        <div id="people-list" class="people-list">
-          <p class="tiny muted pad">Loading people…</p>
+        <!-- NEW CHAT -->
+        <button
+          id="new-chat-btn"
+          class="add-btn slim-nav-btn"
+          type="button"
+          title="New chat"
+          aria-label="New chat"
+        >+</button>
+
+      </nav>
+
+      <!-- BOTTOM PROFILE AND SIGN OUT -->
+      <div class="slim-bottom">
+
+        <!-- PROFILE -->
+        <div class="profile slim-profile" id="profile">
+
+          <div
+            class="avatar slim-avatar"
+            id="my-avatar"
+            title="Profile"
+          >?</div>
+
+          <div class="profile-copy">
+            <strong id="my-name">You</strong>
+            <span class="online-label">● Online</span>
+          </div>
+
+          <button
+            id="rename-btn"
+            class="icon-btn"
+            type="button"
+            title="Change username"
+            aria-label="Change username"
+          >✎</button>
+
         </div>
 
-      </div>
-
-      <!-- SIDEBAR FOOTER -->
-      <div class="side-bottom">
-        <span class="tiny muted">Messages sync in real time</span>
-        <button id="signout-btn" class="text-btn" type="button">
-          Sign out
+        <!-- SIGN OUT -->
+        <button
+          id="signout-btn"
+          class="slim-nav-btn slim-signout"
+          type="button"
+          title="Sign out"
+          aria-label="Sign out"
+        >
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17l5-5-5-5"/>
+            <path d="M15 12H3"/>
+            <path d="M12 3h6a2 2 0 0 1 2 2v14
+              a2 2 0 0 1-2 2h-6"/>
+          </svg>
         </button>
+
       </div>
 
     </aside>
