@@ -47,21 +47,19 @@
   <!-- CHAT APPLICATION -->
   <main id="app" class="app hidden">
 
-    <!-- SLIM ICON SIDEBAR -->
+    <!-- SLIM SIDEBAR -->
     <aside class="sidebar slim-sidebar">
 
-      <!-- LOGO -->
-      <div class="side-head slim-logo">
-        <div class="brand-mark small" title="Nightline">N</div>
+      <div class="slim-logo">
+        <div class="brand-mark small">N</div>
       </div>
 
-      <!-- NAVIGATION ICONS -->
+      <!-- GROUP CHAT -->
       <nav class="slim-navigation">
 
-        <!-- GROUP CHAT -->
         <button
           id="group-btn"
-          class="room-button active slim-nav-btn"
+          class="room-button slim-nav-btn active"
           type="button"
           title="Group chat"
           aria-label="Group chat"
@@ -69,58 +67,25 @@
           <span class="nav-icon group-icon">#</span>
         </button>
 
-        <!-- PERSONAL CHATS -->
-        <div class="personal-section slim-personal">
-
-          <button
-            class="slim-nav-btn personal-nav-btn"
-            type="button"
-            title="Personal chats"
-            aria-label="Personal chats"
-            onclick="document.getElementById('people-list').classList.toggle('show-people')"
-          >
-            <svg viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
-                8.5 8.5 0 0 1-7.6 4.7
-                8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
-                A8.4 8.4 0 0 1 4 11.5
-                8.5 8.5 0 0 1 8.7 3.9
-                8.4 8.4 0 0 1 12.5 3h.5
-                a8.5 8.5 0 0 1 8 8v.5Z"/>
-              <path d="M8 10h8M8 14h5"/>
-            </svg>
-          </button>
-
-          <div id="people-list" class="people-list">
-            <p class="tiny muted pad">Loading people…</p>
-          </div>
-
+        <!-- PERSONAL CHAT AVATARS -->
+        <div id="people-list" class="people-list">
+          <p class="tiny muted">Loading…</p>
         </div>
-
-        <!-- NEW CHAT -->
-        <button
-          id="new-chat-btn"
-          class="add-btn slim-nav-btn"
-          type="button"
-          title="New chat"
-          aria-label="New chat"
-        >+</button>
 
       </nav>
 
-      <!-- BOTTOM PROFILE AND SIGN OUT -->
+      <!-- YOUR PROFILE -->
       <div class="slim-bottom">
 
-        <!-- PROFILE -->
         <div class="profile slim-profile" id="profile">
 
-          <div
-            class="avatar slim-avatar"
+          <button
             id="my-avatar"
-            title="Profile"
-          >?</div>
+            class="slim-avatar"
+            type="button"
+            aria-label="Your profile"
+            title="Your profile"
+          >?</button>
 
           <div class="profile-copy">
             <strong id="my-name">You</strong>
@@ -137,23 +102,13 @@
 
         </div>
 
-        <!-- SIGN OUT -->
         <button
           id="signout-btn"
-          class="slim-nav-btn slim-signout"
+          class="slim-signout"
           type="button"
           title="Sign out"
           aria-label="Sign out"
-        >
-          <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 17l5-5-5-5"/>
-            <path d="M15 12H3"/>
-            <path d="M12 3h6a2 2 0 0 1 2 2v14
-              a2 2 0 0 1-2 2h-6"/>
-          </svg>
-        </button>
+        >↪</button>
 
       </div>
 
@@ -165,6 +120,7 @@
       <header class="chat-header">
 
         <div class="chat-heading">
+
           <div id="room-avatar" class="avatar room-avatar">#</div>
 
           <div>
@@ -173,6 +129,7 @@
               Messages shared with everyone
             </p>
           </div>
+
         </div>
 
         <div class="header-status">
@@ -204,6 +161,7 @@
         </div>
 
         <div class="compose-row">
+
           <textarea
             id="message-input"
             rows="1"
@@ -217,6 +175,7 @@
             type="submit"
             aria-label="Send message"
           >↑</button>
+
         </div>
 
         <p class="composer-note">
@@ -231,7 +190,9 @@
 
   <!-- USERNAME DIALOG -->
   <dialog id="username-dialog" class="modal">
+
     <form id="username-form" method="dialog">
+
       <p class="eyebrow">YOUR PROFILE</p>
       <h2>Choose a username</h2>
       <p class="muted">This is how other people will see you.</p>
@@ -247,10 +208,12 @@
       <button class="primary wide" type="submit">
         Continue
       </button>
+
     </form>
+
   </dialog>
 
-  <!-- PERSONAL CHAT DIALOG -->
+  <!-- PEOPLE PICKER -->
   <dialog id="people-dialog" class="modal">
 
     <form method="dialog" class="modal-close-row">
@@ -283,7 +246,7 @@
     });
   </script>
 
-  <!-- FIREBASE APPLICATION -->
+  <!-- FIREBASE -->
   <script type="module" src="app.js"></script>
 
 </body>
