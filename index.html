@@ -76,27 +76,29 @@
         >✎</button>
       </div>
 
-      <!-- GROUP CHAT -->
+      <!-- GROUP CHAT ICON ONLY -->
       <div class="sidebar-section">
-        <p class="sidebar-label">MESSAGES</p>
-
-        <button id="group-btn" class="room-button active" type="button">
+        <button
+          id="group-btn"
+          class="room-button active icon-only"
+          type="button"
+          title="Group chat"
+          aria-label="Group chat"
+        >
           <span class="nav-icon group-icon">#</span>
-          <span class="room-copy">
-            <strong>Group chat</strong>
-            <small>Everyone in one room</small>
-          </span>
         </button>
       </div>
 
-      <!-- PERSONAL CHATS -->
+      <!-- PERSONAL CHATS ICON ONLY -->
       <div class="personal-section">
 
-        <div class="section-title">
-          <div class="section-heading">
-            <span class="nav-icon personal-icon">☷</span>
-            <span>PERSONAL CHATS</span>
-          </div>
+        <div class="section-title icon-only-section">
+
+          <span
+            class="nav-icon personal-icon"
+            title="Personal chats"
+            aria-label="Personal chats"
+          >☷</span>
 
           <button
             id="new-chat-btn"
@@ -105,6 +107,7 @@
             title="New personal chat"
             aria-label="New personal chat"
           >+</button>
+
         </div>
 
         <div id="people-list" class="people-list">
