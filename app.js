@@ -78,6 +78,9 @@ let profileMenu = null;
 let holdTimer = null;
 let longPressTriggered = false;
 
+// Prevent multiple login attempts
+let isEntering = false;
+
 // =================================
 // NOTIFICATIONS
 // =================================
@@ -263,37 +266,69 @@ function installDeleteControls() {
 // =================================
 
 async function enterWithCode(code) {
+  if (isEntering) return;
+
+  const passcode = String(code).trim();
+
   $("gate-error").textContent = "";
 
-  if (String(code).trim() !== "1208") {
+  if (passcode !== "1208") {
     $("gate-error").textContent = "Incorrect passcode";
     return;
   }
 
+  isEntering = true;
+
+  const enterButton = $("gate-form").querySelector(
+    'button[type="submit"]'
+  );
+
+  if (enterButton) {
+    enterButton.disabled = true;
+    enterButton.innerHTML = "Entering...";
+  }
+
   try {
+    // SIGN IN
     if (!auth.currentUser) {
       await signInAnonymously(auth);
     }
 
     currentUser = auth.currentUser;
 
+    // LOAD PROFILE
     await loadProfile();
 
+    // SHOW CHAT WITHOUT WAITING FOR PRESENCE
     showApp();
 
     installDeleteControls();
 
-    await startPresence();
-
+    // START CHAT LISTENERS
     listenPeople();
 
+    // OPEN GROUP CHAT
     openChat("group");
 
+    // START ONLINE STATUS IN BACKGROUND
+    startPresence().catch(error => {
+      console.error("PRESENCE ERROR:", error);
+      toast("Online status unavailable");
+    });
+
   } catch (error) {
-    console.error("NIGHTLINE ERROR:", error);
+    console.error("NIGHTLINE LOGIN ERROR:", error);
 
     $("gate-error").textContent =
-      error.message || "Could not enter. Check Firebase setup.";
+      error.message || "Could not enter. Try again.";
+
+  } finally {
+    isEntering = false;
+
+    if (enterButton) {
+      enterButton.disabled = false;
+      enterButton.innerHTML = 'Enter <span>→</span>';
+    }
   }
 }
 
