@@ -1,6 +1,6 @@
 
 /* ==========================================
-   NIGHTLINE — COMPLETE RESPONSIVE UI
+   NIGHTLINE — SLIM ICON SIDEBAR UI
 ========================================== */
 
 :root {
@@ -16,6 +16,7 @@
   --accent: #dedee3;
   --danger: #d77b7b;
   --radius: 12px;
+  --sidebar-width: 76px;
 }
 
 * {
@@ -199,280 +200,178 @@ textarea:focus-visible {
 }
 
 /* ==========================================
-   SIDEBAR
+   SLIM SIDEBAR
 ========================================== */
 
-.sidebar {
+.sidebar.slim-sidebar {
   position: relative;
-  z-index: 5;
-  flex: 0 0 285px;
-  width: 285px;
-  min-width: 285px;
+  z-index: 20;
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
   height: 100%;
   display: flex;
   flex-direction: column;
+  align-items: center;
   overflow: visible;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
 }
 
-.side-head {
+/* LOGO */
+
+.slim-logo {
+  width: 100%;
   min-height: 78px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 19px;
+  justify-content: center;
+  padding: 0;
   border-bottom: 1px solid var(--border);
 }
 
 .brand-mark.small {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   margin: 0;
-  border-radius: 11px;
-  font-size: 17px;
+  border-radius: 12px;
+  font-size: 18px;
 }
 
-.side-head strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: .3px;
-}
+/* HIDE LOGO TEXT */
 
-.tiny {
-  font-size: 10px;
-}
-
-.side-head .tiny {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 1.2px;
+.slim-logo > div:not(.brand-mark) {
+  display: none;
 }
 
 /* ==========================================
-   PROFILE
+   NAVIGATION
 ========================================== */
 
-.profile {
-  position: relative;
-  z-index: 10;
-  min-height: 76px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--border);
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: pan-y;
-}
-
-.avatar {
-  width: 39px;
-  height: 39px;
-  min-width: 39px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #41424b;
-  border-radius: 50%;
-  background: #292a32;
-  color: #eeeef0;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.profile-copy {
-  flex: 1;
-  min-width: 0;
+.slim-navigation {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 12px;
+  padding: 19px 0;
 }
 
-.profile-copy strong {
-  overflow: hidden;
-  font-size: 12px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.online-label {
-  color: #8aab91;
-  font-size: 10px;
-}
-
-.icon-btn {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  display: inline-flex;
+.slim-nav-btn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #202127;
-  color: #c5c6ce;
-  font-size: 14px;
-  transition: .2s;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: #a4a5af;
+  font-size: 23px;
+  transition:
+    background .2s,
+    color .2s,
+    border-color .2s,
+    transform .2s;
 }
 
-.icon-btn:hover {
-  background: #30313a;
+.slim-nav-btn:hover {
+  background: #25262d;
   color: white;
 }
 
-/* ==========================================
-   PROFILE DELETE MENU
-========================================== */
-
-.profile-menu {
-  position: absolute;
-  top: calc(100% + 7px);
-  left: 14px;
-  z-index: 9999;
-  width: 205px;
-  padding: 6px;
-  border: 1px solid #3a3b44;
-  border-radius: 11px;
-  background: #22232a;
-  box-shadow: 0 16px 45px #0008;
-  animation: menu-in .16s ease-out;
+.slim-nav-btn:active {
+  transform: scale(.94);
 }
 
-.profile-menu.hidden {
+.slim-nav-btn.active {
+  border-color: #383943;
+  background: #292a32;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff05;
+}
+
+.slim-nav-btn.active::before {
+  position: absolute;
+  left: -16px;
+  width: 3px;
+  height: 23px;
+  border-radius: 0 5px 5px 0;
+  background: #e4e4e8;
+  content: "";
+}
+
+/* GROUP CHAT ICON */
+
+.room-button.slim-nav-btn {
+  width: 46px;
+  min-height: 46px;
+  margin: 0;
+  gap: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.group-icon {
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* REMOVE GROUP CHAT TEXT */
+
+.room-button .room-copy,
+.room-button strong,
+.room-button small {
   display: none !important;
 }
 
-.profile-delete-option {
-  width: 100%;
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #df8888;
-  text-align: left;
-  font-size: 12px;
-}
-
-.profile-delete-option:hover {
-  background: #d264641c;
-}
-
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* ==========================================
-   GROUP CHAT BUTTON
+   PERSONAL CHATS ICON
 ========================================== */
 
-.room-button {
-  width: calc(100% - 22px);
-  min-height: 59px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 16px 11px 12px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-  transition: .2s;
-}
-
-.room-button:hover {
-  background: var(--surface-hover);
-}
-
-.room-button.active {
-  border-color: #353640;
-  background: var(--surface-active);
-}
-
-.room-icon {
-  width: 35px;
-  height: 35px;
-  min-width: 35px;
+.slim-personal {
+  position: relative;
+  width: 46px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #41424b;
-  border-radius: 9px;
-  background: #30313a;
-  font-size: 17px;
 }
 
-.room-button strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.room-button small {
-  display: block;
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 10px;
+.personal-nav-btn svg {
+  width: 23px;
+  height: 23px;
 }
 
 /* ==========================================
-   PRIVATE MESSAGES
+   PERSONAL CHAT LIST POPOVER
 ========================================== */
-
-.section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 10px 16px 9px;
-}
-
-.section-title > span {
-  color: #999aa4;
-  font-size: 9px;
-  font-weight: 650;
-  letter-spacing: 1.2px;
-}
-
-.add-btn {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: #202127;
-  color: #dedee3;
-  font-size: 17px;
-}
-
-.add-btn:hover {
-  background: #34353e;
-}
 
 .people-list {
-  flex: 1;
-  min-height: 0;
+  display: none;
+}
+
+.people-list.show-people {
+  position: absolute;
+  top: -18px;
+  left: 60px;
+  z-index: 1000;
+  width: 260px;
+  max-height: min(65vh, 480px);
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  padding: 0 10px 10px;
+  padding: 10px;
+  border: 1px solid #393a43;
+  border-radius: 13px;
+  background: #1b1c22;
+  box-shadow: 0 15px 45px #0009;
+  animation: menu-in .16s ease-out;
 }
 
 .person-row {
@@ -543,37 +442,139 @@ textarea:focus-visible {
 }
 
 /* ==========================================
-   SIDEBAR FOOTER
+   NEW CHAT BUTTON
 ========================================== */
 
-.side-bottom {
-  min-height: 58px;
+.add-btn.slim-nav-btn {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border: 1px solid #34353e;
+  border-radius: 13px;
+  background: #202127;
+  color: #e4e4e8;
+  font-size: 25px;
+  font-weight: 300;
+}
+
+.add-btn.slim-nav-btn:hover {
+  border-color: #555660;
+  background: #30313a;
+}
+
+/* ==========================================
+   PROFILE AT BOTTOM
+========================================== */
+
+.slim-bottom {
+  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 11px 15px;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px 0 18px;
   border-top: 1px solid var(--border);
 }
 
-.side-bottom .tiny {
-  color: var(--muted);
-  font-size: 9px;
+.profile.slim-profile {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 6px 0;
+  border: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
 }
 
-.text-btn {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
+/* PROFILE AVATAR */
+
+.slim-avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border: 2px solid #555660;
+  border-radius: 50%;
+  background: #292a32;
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color .2s, transform .2s;
+}
+
+.slim-avatar:hover {
+  border-color: #dedee3;
+  transform: scale(1.05);
+}
+
+/* HIDE PROFILE TEXT AND EDIT BUTTON */
+
+.slim-profile .profile-copy,
+.slim-profile #rename-btn {
+  display: none !important;
+}
+
+/* SIGN OUT ICON */
+
+.slim-signout svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* ==========================================
+   PROFILE DELETE MENU
+========================================== */
+
+.profile-menu {
+  position: fixed;
+  left: 87px;
+  bottom: 75px;
+  z-index: 99999;
+  width: 205px;
+  padding: 6px;
+  border: 1px solid #3a3b44;
+  border-radius: 11px;
+  background: #22232a;
+  box-shadow: 0 16px 45px #0008;
+  animation: menu-in .16s ease-out;
+}
+
+.profile-menu.hidden {
+  display: none !important;
+}
+
+.profile-delete-option {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #c5c6ce;
-  font-size: 10px;
-  white-space: nowrap;
+  color: #df8888;
+  text-align: left;
+  font-size: 12px;
 }
 
-.text-btn:hover {
-  background: var(--surface-hover);
-  color: white;
+.profile-delete-option:hover {
+  background: #d264641c;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================
@@ -612,6 +613,21 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 13px;
+}
+
+.avatar {
+  width: 39px;
+  height: 39px;
+  min-width: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #41424b;
+  border-radius: 50%;
+  background: #292a32;
+  color: #eeeef0;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .room-avatar {
@@ -988,162 +1004,73 @@ textarea:focus-visible {
 }
 
 /* ==========================================
-   TABLET
-========================================== */
-
-@media (max-width: 900px) {
-  .sidebar {
-    flex-basis: 250px;
-    width: 250px;
-    min-width: 250px;
-  }
-
-  .chat-header {
-    padding-left: 19px;
-    padding-right: 19px;
-  }
-
-  .messages {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
-}
-
-/* ==========================================
-   MOBILE
+   TABLET AND MOBILE
 ========================================== */
 
 @media (max-width: 650px) {
-  .sidebar {
-    flex: 0 0 180px;
-    width: 180px;
-    min-width: 180px;
+  :root {
+    --sidebar-width: 65px;
   }
 
-  .side-head {
+  .slim-logo {
     min-height: 65px;
-    padding: 10px;
-    gap: 8px;
   }
 
   .brand-mark.small {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    font-size: 15px;
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    font-size: 16px;
   }
 
-  .side-head strong {
-    font-size: 12px;
+  .slim-navigation {
+    gap: 10px;
+    padding-top: 15px;
   }
 
-  .side-head .tiny {
-    font-size: 7px;
-    letter-spacing: .7px;
+  .slim-nav-btn,
+  .room-button.slim-nav-btn,
+  .add-btn.slim-nav-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
   }
 
-  .profile {
-    min-height: 67px;
-    gap: 6px;
-    padding: 8px;
+  .slim-nav-btn.active::before {
+    left: -12px;
+    height: 20px;
   }
 
-  .profile .avatar {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    font-size: 10px;
+  .slim-personal {
+    width: 42px;
+    height: 42px;
   }
 
-  .profile-copy strong {
-    font-size: 10px;
+  .people-list.show-people {
+    left: 53px;
+    width: min(250px, calc(100vw - 78px));
+    max-height: 60vh;
   }
 
-  .online-label {
-    font-size: 8px;
+  .slim-bottom {
+    padding: 12px 0 15px;
+    gap: 10px;
   }
 
-  #rename-btn {
-    width: 27px;
-    height: 27px;
-    min-width: 27px;
+  .slim-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .profile.slim-profile {
+    min-height: 44px;
   }
 
   .profile-menu {
-    position: fixed;
-    top: 115px;
-    left: 10px;
-    width: 185px;
-    z-index: 99999;
-  }
-
-  .room-button {
-    width: calc(100% - 12px);
-    gap: 8px;
-    margin: 12px 6px;
-    padding: 9px 7px;
-  }
-
-  .room-icon {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-  }
-
-  .room-button strong {
-    font-size: 10px;
-  }
-
-  .room-button small {
-    font-size: 8px;
-  }
-
-  .section-title {
-    margin: 9px;
-  }
-
-  .section-title > span {
-    font-size: 8px;
-    letter-spacing: .6px;
-  }
-
-  .people-list {
-    padding: 0 5px 8px;
-  }
-
-  .person-row {
-    gap: 6px;
-    padding: 8px 5px;
-  }
-
-  .person-row .avatar {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-  }
-
-  .person-meta strong {
-    font-size: 9px;
-  }
-
-  .person-meta small {
-    font-size: 8px;
-  }
-
-  .side-bottom {
-    padding: 9px 7px;
-    gap: 4px;
-  }
-
-  .side-bottom .tiny {
-    max-width: 85px;
-    font-size: 8px;
-    line-height: 1.4;
-  }
-
-  .text-btn {
-    padding: 6px;
-    font-size: 9px;
+    left: 74px;
+    bottom: 65px;
   }
 
   .chat-header {
@@ -1265,57 +1192,37 @@ textarea:focus-visible {
 ========================================== */
 
 @media (max-width: 380px) {
-  .sidebar {
-    flex-basis: 145px;
-    width: 145px;
-    min-width: 145px;
+  :root {
+    --sidebar-width: 58px;
   }
 
-  .side-head {
-    padding: 8px;
-    gap: 6px;
+  .slim-nav-btn,
+  .room-button.slim-nav-btn,
+  .add-btn.slim-nav-btn {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    min-height: 39px;
   }
 
-  .brand-mark.small {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
+  .slim-personal {
+    width: 39px;
+    height: 39px;
   }
 
-  .side-head strong {
-    font-size: 10px;
+  .slim-avatar {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
   }
 
-  .side-head .tiny {
-    font-size: 6px;
+  .people-list.show-people {
+    left: 48px;
+    width: min(230px, calc(100vw - 65px));
   }
 
-  .profile {
-    padding: 8px 5px;
-    gap: 5px;
-  }
-
-  .profile-copy strong {
-    font-size: 9px;
-  }
-
-  #rename-btn {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-  }
-
-  .room-button {
-    gap: 6px;
-    padding: 8px 5px;
-  }
-
-  .room-button strong {
-    font-size: 9px;
-  }
-
-  .room-button small {
-    font-size: 7px;
+  .profile-menu {
+    left: 66px;
   }
 
   .chat-header {
@@ -1354,12 +1261,8 @@ textarea:focus-visible {
 ========================================== */
 
 @media (max-height: 550px) {
-  .side-head {
+  .slim-logo {
     min-height: 55px;
-  }
-
-  .profile {
-    min-height: 58px;
   }
 
   .chat-header {
