@@ -142,6 +142,7 @@ function closeProfileMenu() {
   profileMenu.setAttribute("aria-hidden", "true");
 }
 
+
 function installDeleteControls() {
   const profile = $("profile");
 
@@ -149,14 +150,12 @@ function installDeleteControls() {
 
   if (!profileMenu) {
     profileMenu = document.createElement("div");
-
     profileMenu.id = "profile-menu";
     profileMenu.className = "profile-menu hidden";
     profileMenu.setAttribute("role", "menu");
     profileMenu.setAttribute("aria-hidden", "true");
 
     const deleteButton = document.createElement("button");
-
     deleteButton.type = "button";
     deleteButton.className = "profile-delete-option";
     deleteButton.textContent = "Delete my profile";
@@ -181,16 +180,21 @@ function installDeleteControls() {
       event.stopPropagation();
     });
 
+    // CLOSE WHEN CLICKING OUTSIDE
     document.addEventListener("pointerdown", event => {
       if (!profile.contains(event.target)) {
         closeProfileMenu();
       }
     });
 
+    // CLOSE WITH ESCAPE
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeProfileMenu();
+      if (event.key === "Escape") {
+        closeProfileMenu();
+      }
     });
 
+    // HOLD PROFILE FOR 600MS
     profile.addEventListener("pointerdown", event => {
       if (event.target.closest("button")) return;
 
@@ -199,6 +203,7 @@ function installDeleteControls() {
       }
 
       clearTimeout(holdTimer);
+      suppressProfileClick = false;
 
       holdTimer = setTimeout(() => {
         suppressProfileClick = true;
@@ -210,12 +215,15 @@ function installDeleteControls() {
       }, 600);
     });
 
-    const cancelHold = () => clearTimeout(holdTimer);
+    const cancelHold = () => {
+      clearTimeout(holdTimer);
+    };
 
     profile.addEventListener("pointerup", cancelHold);
     profile.addEventListener("pointercancel", cancelHold);
     profile.addEventListener("pointerleave", cancelHold);
 
+    // PREVENT CLICK AFTER LONG PRESS
     profile.addEventListener("click", event => {
       if (suppressProfileClick) {
         event.preventDefault();
@@ -229,6 +237,7 @@ function installDeleteControls() {
     });
   }
 
+  // EXISTING DELETE CHAT BUTTON
   if (!$("delete-chat-btn")) {
     const chatButton = document.createElement("button");
 
@@ -241,6 +250,7 @@ function installDeleteControls() {
     chatButton.addEventListener("click", deletePrivateChat);
   }
 }
+
 
 // =====================================
 // ENTER WITH PASSCODE
