@@ -69,12 +69,11 @@ let presence = {};
 
 let profileMenu = null;
 let holdTimer = null;
-let longPressTriggered = false;
 let suppressProfileClick = false;
 let entering = false;
 
 // =====================================
-// TOAST
+// HELPERS
 // =====================================
 
 function toast(message) {
@@ -121,6 +120,10 @@ function showGate() {
   $("gate").classList.remove("hidden");
 }
 
+function selectedPerson() {
+  return people.find(p => p.uid === window.activeOtherUid);
+}
+
 // =====================================
 // PROFILE HOLD-TO-DELETE MENU
 // =====================================
@@ -144,7 +147,6 @@ function installDeleteControls() {
 
   if (!profile) return;
 
-  // Create menu once.
   if (!profileMenu) {
     profileMenu = document.createElement("div");
 
@@ -171,7 +173,6 @@ function installDeleteControls() {
     profileMenu.appendChild(deleteButton);
     profile.appendChild(profileMenu);
 
-    // Keep menu open when interacting with it.
     profileMenu.addEventListener("pointerdown", event => {
       event.stopPropagation();
     });
@@ -180,7 +181,6 @@ function installDeleteControls() {
       event.stopPropagation();
     });
 
-    // Close only when clicking outside the profile.
     document.addEventListener("pointerdown", event => {
       if (!profile.contains(event.target)) {
         closeProfileMenu();
@@ -188,12 +188,9 @@ function installDeleteControls() {
     });
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeProfileMenu();
-      }
+      if (event.key === "Escape") closeProfileMenu();
     });
 
-    // HOLD TO OPEN.
     profile.addEventListener("pointerdown", event => {
       if (event.target.closest("button")) return;
 
@@ -203,34 +200,22 @@ function installDeleteControls() {
 
       clearTimeout(holdTimer);
 
-      longPressTriggered = false;
-      suppressProfileClick = false;
-
       holdTimer = setTimeout(() => {
-        longPressTriggered = true;
         suppressProfileClick = true;
-
         openProfileMenu();
 
-        // Small vibration on supported mobile devices.
-        if (
-          event.pointerType === "touch" &&
-          navigator.vibrate
-        ) {
+        if (event.pointerType === "touch" && navigator.vibrate) {
           navigator.vibrate(25);
         }
       }, 600);
     });
 
-    const cancelHold = () => {
-      clearTimeout(holdTimer);
-    };
+    const cancelHold = () => clearTimeout(holdTimer);
 
     profile.addEventListener("pointerup", cancelHold);
     profile.addEventListener("pointercancel", cancelHold);
     profile.addEventListener("pointerleave", cancelHold);
 
-    // Stop the click generated after a successful hold.
     profile.addEventListener("click", event => {
       if (suppressProfileClick) {
         event.preventDefault();
@@ -239,13 +224,11 @@ function installDeleteControls() {
       }
     }, true);
 
-    // Prevent the browser's long-press context menu.
     profile.addEventListener("contextmenu", event => {
       event.preventDefault();
     });
   }
 
-  // Private chat delete button.
   if (!$("delete-chat-btn")) {
     const chatButton = document.createElement("button");
 
@@ -253,10 +236,7 @@ function installDeleteControls() {
     chatButton.type = "button";
     chatButton.textContent = "Delete chat";
 
-    $("room-title").insertAdjacentElement(
-      "afterend",
-      chatButton
-    );
+    $("room-title").insertAdjacentElement("afterend", chatButton);
 
     chatButton.addEventListener("click", deletePrivateChat);
   }
@@ -416,13 +396,7 @@ async function deletePrivateChat() {
   button.textContent = "Deleting...";
 
   try {
-    const messagesRef = collection(
-      db,
-      "chats",
-      chatId,
-      "messages"
-    );
-
+    const messagesRef = collection(db, "chats", chatId, "messages");
     const messagesSnap = await getDocs(messagesRef);
     const messageDocs = messagesSnap.docs;
 
@@ -463,10 +437,7 @@ async function deletePrivateChat() {
 // =====================================
 
 async function startPresence() {
-  const statusRef = ref(
-    rtdb,
-    `status/${currentUser.uid}`
-  );
+  const statusRef = ref(rtdb, `status/${currentUser.uid}`);
 
   await onDisconnect(statusRef).set({
     state: "offline",
@@ -480,13 +451,11 @@ async function startPresence() {
 
   if (stopPresence) stopPresence();
 
-  stopPresence = onValue(
-    ref(rtdb, "status"),
-    snap => {
-      presence = snap.val() || {};
-      renderPeople();
-    }
-  );
+  stopPresence = onValue(ref(rtdb, "status"), snap => {
+    presence = snap.val() || {};
+    renderPeople();
+    updateChatHeader();
+  });
 }
 
 // =====================================
@@ -511,6 +480,7 @@ function listenPeople() {
         .filter(p => p.uid !== currentUser.uid);
 
       renderPeople();
+      updateChatHeader();
     },
 
     error => toast(error.message)
@@ -518,38 +488,67 @@ function listenPeople() {
 }
 
 // =====================================
-// RENDER PEOPLE
+// RENDER PEOPLE AS AVATARS
 // =====================================
 
 function renderPeople() {
-  const online = p =>
-    presence[p.uid]?.state === "online";
+  const list = $("people-list");
+  const picker = $("people-picker");
 
-  const makeRow = p => `
-    <button class="person-row" data-uid="${safeText(p.uid)}">
-      <span class="avatar">${safeText(initials(p.displayName))}</span>
+  list.innerHTML = people.length
+    ? people.map(p => {
+        const isOnline = presence[p.uid]?.state === "online";
+        const active = p.uid === window.activeOtherUid &&
+          activeChat !== "group";
 
-      <span class="person-meta">
-        <strong>${safeText(p.displayName || "Member")}</strong>
-        <small>${online(p) ? "Online" : "Offline"}</small>
-      </span>
+        return `
+          <button
+            class="person-avatar-btn ${active ? "active" : ""}"
+            data-uid="${safeText(p.uid)}"
+            type="button"
+            title="${safeText(p.displayName || "Member")}"
+            aria-label="Open chat with ${safeText(p.displayName || "Member")}"
+          >
+            <span class="avatar">${safeText(initials(p.displayName))}</span>
+            <i class="presence ${isOnline ? "on" : ""}"></i>
+          </button>
+        `;
+      }).join("")
+    : "";
 
-      <i class="presence ${online(p) ? "on" : ""}"></i>
-    </button>
-  `;
+  picker.innerHTML = people.length
+    ? people.map(p => {
+        const isOnline = presence[p.uid]?.state === "online";
 
-  $("people-list").innerHTML = people.length
-    ? people.map(makeRow).join("")
+        return `
+          <button
+            class="person-row"
+            data-uid="${safeText(p.uid)}"
+            type="button"
+          >
+            <span class="avatar">${safeText(initials(p.displayName))}</span>
+
+            <span class="person-meta">
+              <strong>${safeText(p.displayName || "Member")}</strong>
+              <small>${isOnline ? "Online" : "Offline"}</small>
+            </span>
+
+            <i class="presence ${isOnline ? "on" : ""}"></i>
+          </button>
+        `;
+      }).join("")
     : '<p class="tiny muted pad">No other members yet.</p>';
 
-  $("people-picker").innerHTML = people.length
-    ? people.map(makeRow).join("")
-    : '<p class="tiny muted">No other members have joined yet.</p>';
+  list.querySelectorAll("[data-uid]").forEach(button => {
+    button.addEventListener("click", () => {
+      openPrivateChat(button.dataset.uid);
+    });
+  });
 
-  document.querySelectorAll("[data-uid]").forEach(el => {
-    el.addEventListener("click", () => {
+  picker.querySelectorAll("[data-uid]").forEach(button => {
+    button.addEventListener("click", () => {
       $("people-dialog").close();
-      openPrivateChat(el.dataset.uid);
+      openPrivateChat(button.dataset.uid);
     });
   });
 }
@@ -559,6 +558,8 @@ function renderPeople() {
 // =====================================
 
 async function openPrivateChat(otherUid) {
+  if (!currentUser || !otherUid) return;
+
   try {
     const existing = await getDocs(
       query(
@@ -571,31 +572,51 @@ async function openPrivateChat(otherUid) {
       (d.data().participants || []).includes(otherUid)
     );
 
+    window.activeOtherUid = otherUid;
+
     if (found) {
-      window.activeOtherUid = otherUid;
       openChat(found.id);
       return;
     }
 
-    const chatRef = await addDoc(
-      collection(db, "chats"),
-      {
-        participants: [
-          currentUser.uid,
-          otherUid
-        ].sort(),
+    const chatRef = await addDoc(collection(db, "chats"), {
+      participants: [currentUser.uid, otherUid].sort(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
 
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }
-    );
-
-    window.activeOtherUid = otherUid;
     openChat(chatRef.id);
 
   } catch (error) {
     toast("Could not open chat: " + error.message);
   }
+}
+
+// =====================================
+// UPDATE CHAT HEADER
+// =====================================
+
+function updateChatHeader() {
+  const isGroup = activeChat === "group";
+
+  if (isGroup) {
+    $("room-title").textContent = "Group chat";
+    $("room-subtitle").textContent = "Messages shared with everyone";
+    $("room-avatar").textContent = "#";
+    return;
+  }
+
+  const person = selectedPerson();
+
+  if (!person) return;
+
+  $("room-title").textContent = person.displayName || "Member";
+  $("room-subtitle").textContent =
+    presence[person.uid]?.state === "online"
+      ? "Online"
+      : "Offline";
+
+  $("room-avatar").textContent = initials(person.displayName);
 }
 
 // =====================================
@@ -617,19 +638,8 @@ function openChat(chatId) {
   $("delete-chat-btn").style.display =
     isGroup ? "none" : "inline-flex";
 
-  $("room-title").textContent = isGroup
-    ? "Group chat"
-    : (
-        people.find(
-          p => p.uid === window.activeOtherUid
-        )?.displayName || "Private chat"
-      );
-
-  $("room-subtitle").textContent = isGroup
-    ? "Messages shared with everyone"
-    : "Private conversation";
-
-  $("room-avatar").textContent = isGroup ? "#" : "↗";
+  updateChatHeader();
+  renderPeople();
 
   $("messages").innerHTML = `
     <div class="empty-state">
@@ -671,7 +681,6 @@ function openChat(chatId) {
         const mine = m.uid === currentUser.uid;
 
         const row = document.createElement("article");
-
         row.className = `message ${mine ? "mine" : ""}`;
 
         const name = mine
@@ -697,8 +706,7 @@ function openChat(chatId) {
         $("messages").appendChild(row);
       });
 
-      $("messages").scrollTop =
-        $("messages").scrollHeight;
+      $("messages").scrollTop = $("messages").scrollHeight;
     },
 
     error => toast("Message access error: " + error.message)
@@ -727,10 +735,7 @@ async function sendMessage(event) {
     };
 
     if (activeChat === "group") {
-      await addDoc(
-        collection(db, "groupMessages"),
-        payload
-      );
+      await addDoc(collection(db, "groupMessages"), payload);
 
     } else {
       await addDoc(
@@ -770,43 +775,28 @@ $("group-btn").addEventListener("click", () => {
 });
 
 // =====================================
-// NEW PRIVATE CHAT
-// =====================================
-
-$("new-chat-btn").addEventListener("click", () => {
-  $("people-dialog").showModal();
-});
-
-// =====================================
 // MESSAGE FORM
 // =====================================
 
-$("message-form").addEventListener(
-  "submit",
-  sendMessage
-);
+$("message-form").addEventListener("submit", sendMessage);
 
 // =====================================
 // ENTER TO SEND
 // =====================================
 
 $("message-input").addEventListener("keydown", event => {
-  if (
-    event.key === "Enter" &&
-    !event.shiftKey
-  ) {
+  if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     $("message-form").requestSubmit();
   }
 });
 
 // =====================================
-// AUTO RESIZE MESSAGE INPUT
+// AUTO RESIZE INPUT
 // =====================================
 
 $("message-input").addEventListener("input", event => {
   event.target.style.height = "auto";
-
   event.target.style.height =
     Math.min(event.target.scrollHeight, 120) + "px";
 });
@@ -819,7 +809,6 @@ $("emoji-bar").addEventListener("click", event => {
   if (event.target.tagName !== "BUTTON") return;
 
   const input = $("message-input");
-
   const start = input.selectionStart;
   const end = input.selectionEnd;
 
@@ -830,9 +819,7 @@ $("emoji-bar").addEventListener("click", event => {
 
   input.focus();
 
-  const position =
-    start + event.target.textContent.length;
-
+  const position = start + event.target.textContent.length;
   input.setSelectionRange(position, position);
 });
 
@@ -849,49 +836,46 @@ $("rename-btn").addEventListener("click", () => {
 // USERNAME FORM
 // =====================================
 
-$("username-form").addEventListener(
-  "submit",
-  async event => {
-    if (!currentUser) return;
+$("username-form").addEventListener("submit", async event => {
+  if (!currentUser) return;
 
-    event.preventDefault();
+  event.preventDefault();
 
-    const name = $("username-input").value
-      .trim()
-      .replace(/\s+/g, " ");
+  const name = $("username-input").value
+    .trim()
+    .replace(/\s+/g, " ");
 
-    if (name.length < 2) return;
+  if (name.length < 2) return;
 
-    try {
-      await setDoc(
-        doc(db, "users", currentUser.uid),
-        {
-          displayName: name,
-          updatedAt: serverTimestamp()
-        },
-        { merge: true }
-      );
+  try {
+    await setDoc(
+      doc(db, "users", currentUser.uid),
+      {
+        displayName: name,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
 
-      currentName = name;
+    currentName = name;
 
-      $("my-name").textContent = name;
-      $("my-avatar").textContent = initials(name);
+    $("my-name").textContent = name;
+    $("my-avatar").textContent = initials(name);
 
-      $("username-dialog").close();
+    $("username-dialog").close();
 
-      if (pendingUsernameResolve) {
-        const resolve = pendingUsernameResolve;
-        pendingUsernameResolve = null;
-        resolve(name);
-      }
-
-      toast("Username updated");
-
-    } catch (error) {
-      toast("Could not update username: " + error.message);
+    if (pendingUsernameResolve) {
+      const resolve = pendingUsernameResolve;
+      pendingUsernameResolve = null;
+      resolve(name);
     }
+
+    toast("Username updated");
+
+  } catch (error) {
+    toast("Could not update username: " + error.message);
   }
-);
+});
 
 // =====================================
 // SIGN OUT
@@ -907,6 +891,7 @@ $("signout-btn").addEventListener("click", async () => {
   await signOut(auth);
 
   currentUser = null;
+  currentName = "";
 
   showGate();
   toast("Signed out");
