@@ -196,7 +196,10 @@ function installDeleteControls() {
 
     // HOLD PROFILE FOR 600MS
     profile.addEventListener("pointerdown", event => {
-      if (event.target.closest("button")) return;
+    if (
+  event.target.closest("button") &&
+  !event.target.closest("#my-avatar")
+) return;
 
       if (event.pointerType === "mouse" && event.button !== 0) {
         return;
